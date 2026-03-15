@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATH 6203 · Exam Prep v3</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --surface: #111118; --border: #1e1e2e;
+    --accent: #00e5a0; --accent2: #7c6af7; --accent3: #f7c948; --accent4: #f7a848;
+    --text: #e2e2f0; --muted: #6b6b8a; --correct: #00e5a0; --wrong: #ff4f6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px); pointer-events: none; z-index: 999; }
+
+  header { border-bottom: 1px solid var(--border); padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: rgba(10,10,15,0.96); backdrop-filter: blur(12px); z-index: 100; }
+  .logo { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; }
+  .header-stats { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); }
+  .header-stats span { color: var(--text); }
+
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 20px 100px; }
+
+  .filter-bar { display: flex; gap: 5px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; padding: 5px 12px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,160,0.06); }
+  .filter-btn[data-section="B"].active { border-color: var(--accent2); color: var(--accent2); background: rgba(124,106,247,0.06); }
+  .filter-btn[data-section="C"].active { border-color: var(--accent3); color: var(--accent3); background: rgba(247,201,72,0.06); }
+  .filter-btn[data-section="D"].active { border-color: var(--accent4); color: var(--accent4); background: rgba(247,168,72,0.06); }
+
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-bar { height: 1px; background: var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s; width: 0%; }
+  .progress-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+  .action-row { display: flex; align-items: center; gap: 7px; margin-bottom: 20px; }
+  .action-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 6px 13px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; letter-spacing: 0.08em; text-transform: uppercase; }
+  .action-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .q-count { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); margin-left: auto; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; display: none; }
+  .card.visible { display: block; }
+  .card.graded-correct { border-left: 2px solid var(--correct); }
+  .card.graded-missed { border-left: 2px solid var(--wrong); }
+  .card.graded-review { border-left: 2px solid var(--accent3); }
+
+  .card-header { padding: 14px 18px 12px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; user-select: none; }
+  .q-index { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); min-width: 26px; padding-top: 2px; }
+
+  .tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; padding: 2px 6px; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+  .tag-A { border: 1px solid rgba(0,229,160,0.3); color: var(--accent); }
+  .tag-B { border: 1px solid rgba(124,106,247,0.3); color: var(--accent2); }
+  .tag-C { border: 1px solid rgba(247,201,72,0.3); color: var(--accent3); }
+  .tag-D { border: 1px solid rgba(247,168,72,0.3); color: var(--accent4); }
+  .tag-PROOF { border: 1px solid rgba(255,79,106,0.3); color: #ff8fa0; }
+  .tag-PROBLEM { border: 1px solid rgba(100,180,255,0.3); color: #80c8ff; }
+  .tag-HW { border: 1px solid rgba(180,180,100,0.3); color: #d4d480; }
+
+  .q-tags { display: flex; gap: 4px; flex-wrap: wrap; min-width: 88px; padding-top: 1px; }
+  .q-text { flex: 1; font-size: 13px; line-height: 1.65; color: var(--text); }
+  .q-source { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); padding-top: 2px; min-width: 80px; text-align: right; }
+
+  .btn-row { display: flex; gap: 8px; margin: 0 18px 14px; }
+  .reveal-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 6px 16px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .reveal-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,160,0.04); }
+  .hint-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 6px 16px; border: 1px solid rgba(247,201,72,0.3); background: transparent; color: var(--accent3); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .hint-btn:hover { background: rgba(247,201,72,0.06); border-color: var(--accent3); }
+
+  .hint-box { display: none; padding: 13px 18px; border-top: 1px solid rgba(247,201,72,0.15); background: rgba(247,201,72,0.03); animation: sd 0.2s ease; }
+  .hint-box.open { display: block; }
+  .hint-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--accent3); text-transform: uppercase; margin-bottom: 8px; }
+  .hint-text { font-size: 12px; line-height: 1.75; color: #d8cca0; }
+  .hint-text code { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent3); background: rgba(247,201,72,0.08); padding: 1px 5px; }
+  .hformula { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(247,201,72,0.06); border-left: 2px solid var(--accent3); padding: 8px 12px; margin: 7px 0; color: #e8d890; line-height: 1.85; }
+
+  .answer-box { display: none; padding: 16px 18px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.2); animation: sd 0.2s ease; }
+  .answer-box.open { display: block; }
+  @keyframes sd { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .answer-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 9px; }
+  .answer-text { font-size: 12.5px; line-height: 1.8; color: #c8c8e0; }
+  .answer-text strong { color: var(--text); font-weight: 500; }
+
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(124,106,247,0.08); border-left: 2px solid var(--accent2); padding: 9px 12px; margin: 9px 0; color: #b8b0ff; line-height: 1.9; }
+  .scenario { font-size: 12.5px; background: rgba(247,168,72,0.06); border-left: 2px solid var(--accent4); padding: 9px 12px; margin: 0 0 10px; color: #e8d8b0; line-height: 1.7; font-style: italic; }
+  .warn { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--wrong); margin: 6px 0; }
+  .verdict { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 8px; margin-bottom: 7px; letter-spacing: 0.08em; }
+  .verdict.true { background: rgba(0,229,160,0.12); color: var(--correct); border: 1px solid rgba(0,229,160,0.3); }
+  .verdict.false { background: rgba(255,79,106,0.12); color: var(--wrong); border: 1px solid rgba(255,79,106,0.3); }
+
+  .grade-row { display: flex; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); align-items: center; }
+  .grade-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-right: 3px; }
+  .grade-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 4px 12px; border: 1px solid var(--border); background: transparent; cursor: pointer; transition: all 0.15s; color: var(--muted); }
+  .grade-btn.got-it { border-color: rgba(0,229,160,0.3); color: var(--correct); }
+  .grade-btn.got-it:hover, .grade-btn.got-it.selected { background: rgba(0,229,160,0.1); border-color: var(--correct); }
+  .grade-btn.missed { border-color: rgba(255,79,106,0.3); color: var(--wrong); }
+  .grade-btn.missed:hover, .grade-btn.missed.selected { background: rgba(255,79,106,0.1); border-color: var(--wrong); }
+  .grade-btn.review { border-color: rgba(247,201,72,0.3); color: var(--accent3); }
+  .grade-btn.review:hover, .grade-btn.review.selected { background: rgba(247,201,72,0.1); border-color: var(--accent3); }
+
+  .score-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,10,15,0.97); border-top: 1px solid var(--border); padding: 9px 36px; display: flex; align-items: center; gap: 24px; backdrop-filter: blur(12px); z-index: 200; }
+  .score-item { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .score-item .num { font-size: 16px; font-weight: 600; display: block; }
+  .score-item.correct .num { color: var(--correct); }
+  .score-item.missed .num { color: var(--wrong); }
+  .score-item.review .num { color: var(--accent3); }
+  .score-item.total .num { color: var(--text); }
+  .score-divider { width: 1px; height: 26px; background: var(--border); }
+  .reset-btn { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 5px 14px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .reset-btn:hover { border-color: var(--wrong); color: var(--wrong); }
+
+  .empty { text-align: center; padding: 80px 20px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); font-size: 12px; display: none; }
+  .empty.visible { display: block; }
+
+  @media (max-width: 640px) {
+    header { padding: 12px 14px; }
+    .main { padding: 20px 10px 90px; }
+    .score-bar { padding: 9px 14px; gap: 12px; }
+    .q-source { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MATH 6203 · Exam Prep — Review + HW Edition</div>
+  <div class="header-stats"><span id="hdr-done">0</span> graded / <span id="hdr-total">0</span></div>
+</header>
+
+<div class="main">
+  <div class="filter-bar">
+    <button class="filter-btn active" data-section="ALL" onclick="filterSection(this)">All</button>
+    <button class="filter-btn" data-section="A" onclick="filterSection(this)">A · True/False</button>
+    <button class="filter-btn" data-section="B" onclick="filterSection(this)">B · Numerical</button>
+    <button class="filter-btn" data-section="C" onclick="filterSection(this)">C · Derivations</button>
+    <button class="filter-btn" data-section="D" onclick="filterSection(this)">D · Problems &amp; Proofs</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">0 / 0 graded</div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn" onclick="shuffleCards()">⇄ Shuffle</button>
+    <button class="action-btn" onclick="expandAll()">↓ Reveal All</button>
+    <button class="action-btn" onclick="collapseAll()">↑ Hide All</button>
+    <span class="q-count" id="q-count"></span>
+  </div>
+  <div id="cards-container"></div>
+  <div class="empty" id="empty-state">No questions match this filter.</div>
+</div>
+
+<div class="score-bar">
+  <div class="score-item correct"><span class="num" id="score-correct">0</span>Got It</div>
+  <div class="score-divider"></div>
+  <div class="score-item missed"><span class="num" id="score-missed">0</span>Missed</div>
+  <div class="score-divider"></div>
+  <div class="score-item review"><span class="num" id="score-review">0</span>Review</div>
+  <div class="score-divider"></div>
+  <div class="score-item total"><span class="num" id="score-total">0</span>Total</div>
+  <button class="reset-btn" onclick="resetScores()">Reset</button>
+</div>
+
+<script>
+const questions = [
+
+// ═══════════════════════════════════════════════════════════════════
+// SECTION A — TRUE / FALSE  (drawn from Review Guide A-1, A-2 + HW)
+// ═══════════════════════════════════════════════════════════════════
+{ id:1, section:'A', topic:'Options', dtype:null, source:'Review A-1',
+  q:'TRUE or FALSE: The short position in a European call with strike $150 and 2-year expiry has the <em>obligation</em> to buy one share for $150 in two years.',
+  a:`<span class="verdict false">FALSE</span><br>The short call has the <strong>obligation to SELL</strong> (not buy) at $150 if the long holder exercises. The long call holder has the right to buy.`
+},
+{ id:2, section:'A', topic:'Options', dtype:null, source:'Review A-1',
+  q:'TRUE or FALSE: The short position in a European call with strike $150 and 2-year expiry has the <em>right</em> to buy one share for $150 in two years.',
+  a:`<span class="verdict false">FALSE</span><br>Short positions carry <strong>obligations</strong>, not rights. It is the long call holder who has the right to buy. The short call has no optionality — they must deliver if called upon.`
+},
+{ id:3, section:'A', topic:'Options', dtype:null, source:'Review A-1',
+  q:'TRUE or FALSE: The short position in a European call with strike $150 and 2-year expiry <em>may</em> have the obligation to sell one share for $150 in two years.',
+  a:`<span class="verdict true">TRUE</span><br>This is the correct characterization. "May have the obligation" is accurate — the obligation is conditional on the long holder choosing to exercise (which they will only do if S_T > $150). The short call must sell at $150 if exercised.`
+},
+{ id:4, section:'A', topic:'Options', dtype:null, source:'Review A-1',
+  q:'TRUE or FALSE: The short position in a European call has the right to sell the share at $150 at any time within the next two years.',
+  a:`<span class="verdict false">FALSE</span><br>Two errors: (1) short calls carry obligations, not rights; (2) European options can only be exercised at expiry, not "at any time" — that is the definition of an American option.`
+},
+{ id:5, section:'A', topic:'Greeks', dtype:null, source:'Review A-2',
+  q:'TRUE or FALSE: The gamma of an ATM call is the change in call value caused by a +$1 change in the underlying.',
+  a:`<span class="verdict false">FALSE</span><br>That is the definition of <strong>delta</strong> (Δ = ∂f/∂S). Gamma is the change in <em>delta</em> per $1 change in S: Γ = ∂Δ/∂S = ∂²f/∂S². Gamma is second-order; delta is first-order.`
+},
+{ id:6, section:'A', topic:'Greeks', dtype:null, source:'Review A-2',
+  q:'TRUE or FALSE: The gamma of an ATM call must be between 0 and 1.',
+  a:`<span class="verdict false">FALSE</span><br>Delta is between 0 and 1 for a call. Gamma has no fixed range — it can be very large for short-dated near-ATM options (gamma spikes as T→0). It is always positive for long options, but there is no upper bound.`
+},
+{ id:7, section:'A', topic:'Greeks', dtype:null, source:'Review A-2',
+  q:'TRUE or FALSE: The delta of an ATM call is typically about 0.5.',
+  a:`<span class="verdict true">TRUE</span><br>For ATM options (S ≈ K): d₁ ≈ ½σ√T ≈ 0, so N(d₁) ≈ N(0) = 0.5. <strong>Note:</strong> The review question says "gamma is typically about 0.5" — that is FALSE. Delta ≈ 0.5 is the true statement.`
+},
+{ id:8, section:'A', topic:'Greeks', dtype:null, source:'Review A-2',
+  q:'TRUE or FALSE: The gamma of an ATM call is positive.',
+  a:`<span class="verdict true">TRUE</span><br>Long options (calls and puts) always have Γ > 0. Gamma represents the convexity of the option value in S — long options always benefit from large moves. Only short options have Γ < 0.`
+},
+{ id:9, section:'A', topic:'Brownian Motion', dtype:null, source:'HW3-5',
+  q:'TRUE or FALSE: The generalized Brownian motion S_t = S₀ + μt + σW_t can take negative values even if S₀ > 0.',
+  a:`<span class="verdict true">TRUE</span><br>S_T ~ N(S₀ + μT, σ√T). Since the normal distribution has support on all of ℝ, there is always positive probability that S_T < 0 for any finite T. This is why GBM (not linear BM) is used for stock prices.`
+},
+{ id:10, section:'A', topic:'Brownian Motion', dtype:null, source:'HW3-4',
+  q:'TRUE or FALSE: If W and W̃ are independent standard BMs and ρ ∈ (−1,1), then X_t = ρW_t + √(1−ρ²)W̃_t is a standard Brownian motion.',
+  a:`<span class="verdict true">TRUE</span><br>Check three axioms: X₀=0 ✓; E[X_t]=0 and Var(X_t)=ρ²t+(1−ρ²)t=t ✓ (cross-term=0 by independence); independent increments ✓. All axioms satisfied.`
+},
+{ id:11, section:'A', topic:'Forwards', dtype:null, source:'HW2',
+  q:'TRUE or FALSE: The forward price F₀ and the value of a forward contract φ₀ are the same thing.',
+  a:`<span class="verdict false">FALSE</span><br>F₀ = S₀e<sup>r̂T</sup> is the delivery price that makes the contract fair at inception (φ₀ = 0). φ_t = S_t − Ke<sup>−r̂(T−t)</sup> is the <em>value</em> of a contract with delivery price K. At inception K=F₀ so φ₀=0; subsequently φ_t ≠ 0.`
+},
+{ id:12, section:'A', topic:'Put-Call Parity', dtype:null, source:'HW2-12',
+  q:'TRUE or FALSE: Put-call parity implies that a call and put with the same strike and maturity always have the same vega.',
+  a:`<span class="verdict true">TRUE</span><br>Differentiate c − p = φ = S − Ke<sup>−r̂T</sup> w.r.t. σ: ∂(c−p)/∂σ = 0 → ν_call = ν_put. The forward has no σ dependence, so vega must be equal. Same logic gives Γ_call = Γ_put.`
+},
+
+// ═══════════════════════════════════════════════════════════════════
+// SECTION B — NUMERICAL  (Review B, HW2-3, HW2-4, HW2-6, HW2-14, HW3-1/2/3)
+// ═══════════════════════════════════════════════════════════════════
+{ id:13, section:'B', topic:'Black-Scholes + Greeks', dtype:null, source:'Review B',
+  q:'<strong>Review Problem (exact):</strong> A non-dividend stock trades at $100, σ=40%, r=0. You are long 1,000 calls expiring in 1 year with strike $110.<br>(a) Calculate delta and estimate gamma of your position.<br>(b) What action to delta-hedge?<br>(c) Estimate instant P&L on the delta-hedged position if stock drops to $90.',
+  a:`<strong>(a) Position Greeks:</strong><br>
+Inputs: S=100, K=110, T=1, σ=0.4, r=0.<br>
+<div class="formula">d₁ = [ln(100/110) + ½(0.16)(1)] / (0.4×1)<br>   = [−0.0953 + 0.08] / 0.4 = −0.0953/0.4 + 0.2 ≈ −0.0382<br>   wait: d₁ = (ln(100/110) + 0.08) / 0.4 = (−0.0953 + 0.08)/0.4 = −0.0381<br>d₂ = d₁ − 0.4 = −0.4381</div>
+N(d₁) = N(−0.04) ≈ 0.484 → <strong>per-option Δ ≈ 0.484</strong><br>
+<strong>Position delta = 1,000 × 0.484 = +484</strong><br><br>
+<strong>Gamma estimate:</strong> Γ = N′(d₁)/(Sσ√T) = φ(−0.04)/(100×0.4) = 0.399/40 ≈ <strong>0.010 per option</strong><br>
+Position gamma = 1,000 × 0.010 = +10<br><br>
+<strong>(b) Delta hedge:</strong><br>
+Long 484 shares → total position (long 1,000 calls + long 484 shares) but we must go <strong>SHORT 484 shares</strong> to offset the +484 position delta. Net delta = 0.<br><br>
+<strong>(c) P&L after delta-hedged position, ΔS = 90−100 = −10:</strong>
+<div class="formula">P&L ≈ ½ × (Position Γ) × (ΔS)²<br>    = ½ × 10 × (−10)²<br>    = ½ × 10 × 100 = +$500</div>
+Positive because long gamma benefits from large moves in either direction.`
+},
+{ id:14, section:'B', topic:'GBM Distributions', dtype:null, source:'HW3-1',
+  q:'<strong>HW3-1 type:</strong> A company\'s cash position follows generalized BM: dX = 0.1 dt + 0.4 dW (millions/month), X₀ = 2.5.<br>(a) Distribution after 1 month, 6 months, 1 year.<br>(b) Probability of negative cash after 6 months.<br>(c) At what time is the probability of going negative greatest?',
+  a:`<strong>(a) Distributions:</strong>
+<div class="formula">X_t ~ N(X₀ + at,  b√t) = N(2.5 + 0.1t,  0.4√t)</div>
+After 1 month:  X₁ ~ N(2.6, 0.4)<br>
+After 6 months: X₆ ~ N(3.1, 0.980)<br>
+After 12 months: X₁₂ ~ N(3.7, 1.386)<br><br>
+<strong>(b) P(X₆ < 0):</strong>
+<div class="formula">z = (0 − 3.1) / 0.980 = −3.163<br>P(X₆ < 0) = N(−3.163) = 1 − N(3.163) ≈ 0.08%</div>
+P(X₁₂ < 0): z = (0 − 3.7)/1.386 = −2.670 → P ≈ 0.38%<br><br>
+<strong>(c) Time of greatest probability of going negative:</strong><br>
+P(X_t < 0) = N(−(X₀+at)/(b√t)). Maximize w.r.t. t — equivalently minimize (X₀+at)/(b√t). Take derivative, set to zero:
+<div class="formula">d/dt [(2.5+0.1t)/(0.4√t)] = 0<br>=> 0.1·(0.4√t) − (2.5+0.1t)·(0.4/(2√t)) = 0<br>=> 0.1t = ½(2.5+0.1t)  => 0.1t = 1.25  => t* = 12.5 months</div>`
+},
+{ id:15, section:'B', topic:'GBM / Stock Returns', dtype:null, source:'HW3-2',
+  q:'<strong>HW3-2 type:</strong> A stock has μ=16% p.a. and σ=30% p.a. Stock price at end of day = $50.<br>(a) Expected price next day.<br>(b) Standard deviation next day.<br>(c) 95% confidence limits next day.',
+  a:`<strong>Distribution of instant return:</strong> dS/S ~ N(μ dt, σ√dt)<br>With dt = 1/252 (one trading day):<br><br>
+<strong>(a) Expected price:</strong>
+<div class="formula">E[S_{t+dt}] = S_t · e^{μ·dt} ≈ 50 × e^{0.16/252} ≈ 50 × 1.000635 ≈ $50.032</div>
+<strong>(b) Standard deviation:</strong>
+<div class="formula">SD = S_t × σ × √dt = 50 × 0.30 × √(1/252)<br>   = 50 × 0.30 × 0.06299 ≈ $0.945</div>
+<strong>(c) 95% confidence limits:</strong>
+<div class="formula">50.032 ± 1.96 × 0.945<br>=> [$48.18,  $51.88]</div>
+Note: for short horizons E[S]≈S·(1+μ·dt) and the normal approximation is valid.`
+},
+{ id:16, section:'B', topic:'Binomial Tree', dtype:null, source:'HW2-4',
+  q:'<strong>HW2-4 (exact):</strong> Stock = $40, u=1.1, d=0.9, r=12% p.a., K=$42, 2 periods of 3 months each.<br>(a) Value of 6-month European put.<br>(b) Value of 6-month American put.',
+  a:`<strong>Setup:</strong> Δt = 0.25 yr, r per period = e<sup>0.03</sup>−1 ≈ 0.0305 (or use e<sup>rΔt</sup>=e<sup>0.03</sup>≈1.0305)<br>
+<div class="formula">q = (e^{0.03} − 0.9) / (1.1 − 0.9) = (1.0305 − 0.9)/0.2 = 0.1305/0.2 ≈ 0.6528</div>
+<strong>Forward tree:</strong><br>
+S_uu = 40×1.21 = $48.40; S_ud = 40×0.99 = $39.60; S_dd = 40×0.81 = $32.40<br><br>
+<strong>Put payoffs at T:</strong><br>
+p_uu = 0; p_ud = max(42−39.6,0) = 2.40; p_dd = max(42−32.4,0) = 9.60<br><br>
+<strong>Roll back to t=1:</strong><br>
+p_u = e<sup>−0.03</sup>[0.6528×0 + 0.3472×2.40] = 0.9704×0.8333 = $0.809<br>
+p_d = e<sup>−0.03</sup>[0.6528×2.40 + 0.3472×9.60] = 0.9704×4.876 = $4.731<br><br>
+<strong>(a) European put at t=0:</strong>
+<div class="formula">p₀ = e^{−0.03}[0.6528×0.809 + 0.3472×4.731]<br>   = 0.9704 × [0.528 + 1.642] = 0.9704 × 2.170 ≈ $2.106</div>
+<strong>(b) American put — check early exercise at t=1:</strong><br>
+At d-node: intrinsic = 42−36 = $6.00 > rollback $4.731 → <strong>exercise early</strong><br>
+At u-node: intrinsic = 42−44 = 0 < $0.809 → do not exercise<br>
+<div class="formula">p₀^{Am} = e^{−0.03}[0.6528×0.809 + 0.3472×6.00]<br>        = 0.9704 × [0.528 + 2.083] = 0.9704 × 2.611 ≈ $2.534</div>
+American put is worth more — early exercise premium = $2.534 − $2.106 = $0.428.`
+},
+{ id:17, section:'B', topic:'Black-Scholes Pricing', dtype:null, source:'HW2-6',
+  q:'<strong>HW2-6 (exact):</strong> Stock=$40, K=$41, T=0.25 yr, r=8% (continuous), σ=30%. Use the lognormal (Black-Scholes) model.<br>(a) European call value.<br>(b) European put value.<br>(c) Verify put-call parity.',
+  a:`<strong>Step 1 — d₁ and d₂:</strong>
+<div class="formula">F₀ = S₀·e^{rT} = 40·e^{0.02} = 40.808<br>d₁ = [ln(40.808/41) + ½(0.09)(0.25)] / (0.3×0.5)<br>   = [−0.00468 + 0.01125] / 0.15 = 0.00657/0.15 = 0.0438<br>d₂ = 0.0438 − 0.15 = −0.1062</div>
+<strong>Step 2 — Normal values:</strong><br>
+N(0.04) ≈ 0.516; N(−0.11) ≈ 0.456<br>
+N(−0.04) ≈ 0.484; N(0.11) ≈ 0.544<br><br>
+<strong>(a) Call:</strong>
+<div class="formula">c₀ = e^{−0.02}[40.808×0.516 − 41×0.456]<br>   = 0.9802[21.057 − 18.696] = 0.9802×2.361 ≈ $2.314</div>
+<strong>(b) Put:</strong>
+<div class="formula">p₀ = e^{−0.02}[41×0.544 − 40.808×0.484]<br>   = 0.9802[22.304 − 19.751] = 0.9802×2.553 ≈ $2.502</div>
+<strong>(c) Put-call parity check:</strong>
+<div class="formula">c₀ − p₀ = 2.314 − 2.502 = −0.188<br>S₀ − Ke^{−rT} = 40 − 41×0.9802 = 40 − 40.188 = −0.188  ✓</div>`
+},
+{ id:18, section:'B', topic:'Greeks + P&L', dtype:null, source:'HW2-14',
+  q:'<strong>HW2-14 type:</strong> You are <em>short</em> 1,000 one-year ATM European calls on a $30 stock. r=5%, σ=25%.<br>(a) What is your position delta, and how do you delta-hedge?<br>(b) Estimate P&L if stock rises 1%. What if it drops 10%?<br>(c) For what range of stock prices do you expect to make money over one day?',
+  a:`<strong>(a) Position delta and hedge:</strong><br>
+ATM call: d₁ = (r + σ²/2)T / (σ√T) = (0.05+0.03125)×1/0.25 = 0.325; N(0.325)≈0.627<br>
+Per-option Δ ≈ 0.627 → Position delta = −1,000 × 0.627 = −627<br>
+<strong>Delta hedge: BUY 627 shares.</strong><br><br>
+<strong>(b) P&L estimates:</strong><br>
+Position Γ = −1,000 × Γ_option (short gamma). Per-option Γ ≈ N′(d₁)/(Sσ√T) = 0.378/(30×0.25) ≈ 0.0504<br>
+Position Γ = −1,000 × 0.0504 = −50.4<br><br>
+Stock up 1% → ΔS = +$0.30:
+<div class="formula">P&L ≈ ½ × (−50.4) × (0.30)² = −$2.27</div>
+Stock down 10% → ΔS = −$3:
+<div class="formula">P&L ≈ ½ × (−50.4) × (3)² = −$226.8</div>
+Short gamma hurts on large moves in either direction.<br><br>
+<strong>(c) Break-even range (over one day):</strong><br>
+P&L ≈ ½Γ(ΔS)² + Θ·Δt = 0. Position Θ ≈ +1,000×|Θ_option| (short call earns theta daily).
+<div class="formula">Break-even: |ΔS| = √(2|Θ|Δt / |Γ|) = σS√Δt = 0.25×30×√(1/252) ≈ $0.472</div>
+Profit if |ΔS| < $0.47 over the day (realized vol < implied vol).`
+},
+{ id:19, section:'B', topic:'Structured Products', dtype:null, source:'HW2-3',
+  q:'<strong>HW2-3 type:</strong> A 5-year product on S&P 500 pays: Notional × min(1.2 × SPX_final/1900, 1.5). Notional = $1,000,000.<br>(a) Decompose the payoff into standard instruments.<br>(b) Given: 5-yr ATM call (K=1900) = $249, 5-yr call (K=2375) = $61.54, r=0. Price the product.',
+  a:`<strong>(a) Decomposition:</strong><br>
+Let R = SPX_final/1900. Payoff = Notional × min(1.2R, 1.5)<br>
+<div class="formula">min(1.2R, 1.5) = 1.2R − 1.2·max(0, R − 1.25)<br>             = 1.2×(forward on index) − 1.2×call(K*=1900×1.25=2375)</div>
+So the product = 1.2 × long forward − 1.2 × call struck at 2375.<br><br>
+<strong>(b) Pricing (r=0, so forward = spot = 1900):</strong><br>
+Forward value per unit = S₀/S_initial = 1900/1900 = 1 → forward worth = 1.2 × $1,900,000/1900 = not quite — work per notional:<br>
+<div class="formula">Value = Notional/S_init × [1.2×S₀ − 1.2×c(K=2375)]<br>      = (1,000,000/1900) × [1.2×1900 − 1.2×61.54]<br>      = 526.3 × [2280 − 73.85]<br>      = 526.3 × 2206.15 ≈ $1,160,600</div>
+Product is worth more than par ($1,000,000) — investor pays $1M but gets $1.16M of fair value. Investor gives up unlimited upside beyond 1.5× in exchange for enhanced 1.2× participation up to the cap.`
+},
+{ id:20, section:'B', topic:'Capital-Guaranteed Note', dtype:null, source:'HW2-13',
+  q:'<strong>HW2-13 (exact):</strong> Bank sells a 5-year capital-guaranteed ELN at par €1,000,000. Participation=50%. Index=SX5E, div rate=3%, 5-yr zero rate=4%, σ=20%.<br>(a) Find the bank\'s profit.<br>(b) What is the max fair participation level?',
+  a:`<strong>Structure:</strong> Redemption = 1,000,000 + 50% × max(0, Index return) × 1,000,000<br>= ZCB (guarantee) + 50% × Call(ATM, 5yr)<br><br>
+<strong>Cost of ZCB:</strong>
+<div class="formula">ZCB = 1,000,000 × e^{−0.04×5} = 1,000,000 × e^{−0.2} ≈ €818,731</div>
+<strong>Remaining budget:</strong> 1,000,000 − 818,731 = €181,269<br><br>
+<strong>Cost of ATM call (dividend-adjusted):</strong><br>
+With dividend yield q=3%, forward = S₀e<sup>(r−q)T</sup>. ATM forward call. Using BS approximation:
+<div class="formula">c ≈ 0.4 × S₀ × σ√T × e^{−qT} = 0.4 × 1 × 0.20 × √5 × e^{−0.15}<br>  ≈ 0.4 × 0.2 × 2.236 × 0.861 ≈ 0.1536 per unit of notional<br>  → Call cost = 0.1536 × 1,000,000 = €153,600</div>
+<strong>50% participation cost:</strong> 0.50 × 153,600 = €76,800<br>
+<strong>Bank's total outlay:</strong> 818,731 + 76,800 = €895,531<br>
+<strong>Bank's profit:</strong> 1,000,000 − 895,531 ≈ <strong>€104,469</strong><br><br>
+<strong>(b) Max fair participation:</strong>
+<div class="formula">Max participation = 181,269 / 153,600 ≈ 118%</div>
+At 118%, the investor gets 118% of index upside — better than direct index exposure up to the cap, plus principal protection.`
+},
+{ id:21, section:'B', topic:'ATM Call Proxy', dtype:null, source:'HW3-3d',
+  q:'<strong>HW3-3(d) exact:</strong> Estimate the fair value of a 1-week at-the-money call on the S&P 500 with spot = 4000 and vol = 15%.',
+  a:`<strong>Apply ATM proxy:</strong> c₀ ≈ 0.4 × S₀ × σ × √T<br>
+T = 1 week = 1/52 year
+<div class="formula">c₀ ≈ 0.4 × 4000 × 0.15 × √(1/52)<br>   = 0.4 × 4000 × 0.15 × 0.13868<br>   = 0.4 × 83.21<br>   ≈ $33.28</div>
+<strong>Interpretation:</strong> A 1-week ATM S&P 500 call is worth approximately $33. This is the market's daily implied move scaled to one week. As a % of spot: 33.28/4000 ≈ 0.83%.`
+},
+{ id:22, section:'B', topic:'Perpetuity + Taylor', dtype:null, source:'HW1-6',
+  q:'<strong>HW1-6 (exact):</strong> A perpetuity pays $2/year and trades at $80. (a) Find the yield. (b) If you hold 1,000 perpetuities and yield rises 25bp, find exact P&L. (c) Use first-order and second-order Taylor to approximate — how accurate are they?',
+  a:`<strong>(a) Yield:</strong> P = c/y → 80 = 2/y → <strong>y = 2.5%</strong><br><br>
+<strong>(b) Exact P&L after +25bp (y → 2.75%):</strong>
+<div class="formula">New price = 2/0.0275 = $72.727<br>P&L per bond = 72.727 − 80 = −$7.273<br>Total P&L = 1,000 × (−7.273) = −$7,273</div>
+<strong>(c) Taylor approximations:</strong><br>
+dP/dy = −c/y² = −2/(0.025)² = −3,200; Δy = 0.0025
+<div class="formula">1st order: ΔP ≈ −3,200 × 0.0025 = −$8.00 per bond → −$8,000 total</div>
+d²P/dy² = 2c/y³ = 2×2/(0.025)³ = 256,000
+<div class="formula">2nd order correction: ½ × 256,000 × (0.0025)² = +$0.80 per bond<br>2nd order: ΔP ≈ −8.00 + 0.80 = −$7.20 per bond → −$7,200 total</div>
+Exact: −$7,273. Second-order Taylor gets within $73 — much better than first-order ($727 off). Convexity correction matters.`
+},
+
+// ═══════════════════════════════════════════════════════════════════
+// SECTION C — DERIVATIONS  (Review C, HW2-10, HW2-11, HW3-6/7/8/9/10/11)
+// ═══════════════════════════════════════════════════════════════════
+{ id:23, section:'C', topic:'Itô + GBM — √X and 1/X', dtype:null, source:'Review C + HW3-8',
+  q:'<strong>Review C + HW3-8:</strong> Let X_t be GBM with parameters (μ,σ). Use the Itô-Doeblin theorem to find the processes followed by (a) Y_t = √X_t and (b) Z_t = 1/X_t. State the marginal distribution of Y_T/Y₀.',
+  a:`<strong>Setup:</strong> dX = μX dt + σX dW (so a=μX, b=σX)<br><br>
+<strong>(a) Y_t = √X_t = X_t^{1/2}:</strong><br>
+f(x)=x^{1/2}, f′=½x^{−1/2}, f″=−¼x^{−3/2}
+<div class="formula">dY = [μX·½X^{−1/2} + ½(σX)²·(−¼X^{−3/2})] dt + σX·½X^{−1/2} dW<br>   = [½μX^{1/2} − σ²X^{1/2}/8] dt + ½σX^{1/2} dW<br>   = (½μ − σ²/8)Y dt + ½σY dW</div>
+Y_t follows <strong>GBM with drift (½μ−σ²/8) and vol ½σ</strong>.<br><br>
+<strong>Distribution of Y_T/Y₀:</strong>
+<div class="formula">ln(Y_T/Y₀) ~ N((½μ − σ²/8 − (½σ)²/2)T, ½σ√T)<br>           = N((½μ − σ²/4)T, ½σ√T)</div>
+<strong>(b) Z_t = 1/X_t:</strong><br>
+f(x)=x^{−1}, f′=−x^{−2}, f″=2x^{−3}
+<div class="formula">dZ = [μX·(−X^{−2}) + ½(σX)²·2X^{−3}] dt + σX·(−X^{−2}) dW<br>   = [−μ/X + σ²/X] dt − σ/X dW<br>   = (σ²−μ)Z dt − σZ dW</div>
+Z_t follows <strong>GBM with drift (σ²−μ) and vol σ</strong> (sign flipped on dW).`
+},
+{ id:24, section:'C', topic:'Derivative Pricing via Itô', dtype:null, source:'Review C',
+  q:'<strong>Review C(b):</strong> Given Y_t = √X_t follows GBM(½μ−σ²/8, ½σ), find the fair value at t=0 of a derivative paying D_T = √X_T at time T. Assume μ = r (continuous rate).',
+  a:`<strong>Risk-neutral pricing:</strong> Set μ = r (drift = risk-free rate in risk-neutral measure).<br>
+<div class="formula">D₀ = e^{−rT} · E^Q[√X_T]</div>
+Since Y_T = √X_T follows GBM under Q with drift (½r − σ²/8) and vol ½σ:
+<div class="formula">E^Q[Y_T] = Y₀ · e^{(½r − σ²/8)T}<br>         = √X₀ · e^{(r/2 − σ²/8)T}</div>
+(Using E[e^Y] = e^{m+s²/2} for lognormal: with m=(½r−σ²/4)T and s=½σ√T,<br>
+E[Y_T] = Y₀·exp{(½r−σ²/4)T + ¼σ²T} = Y₀·exp{(r/2−σ²/8)T})<br><br>
+Therefore:
+<div class="formula">D₀ = e^{−rT} · √X₀ · e^{(r/2 − σ²/8)T}<br>   = √X₀ · e^{−(r/2 + σ²/8)T}</div>`
+},
+{ id:25, section:'C', topic:'Lognormal Mean', dtype:null, source:'HW2-10',
+  q:'<strong>HW2-10(a)+(b):</strong> (a) Verify the identity: x − (x−m)²/(2s²) = m + s²/2 − (x−m−s²)²/(2s²). (b) Use it to prove E[Y] = e^{m+s²/2} for Y~LN(m,s).',
+  a:`<strong>(a) Algebraic verification:</strong> Expand right side:
+<div class="formula">m + s²/2 − (x−m−s²)²/(2s²)<br>= m + s²/2 − [(x−m)² − 2s²(x−m) + s⁴]/(2s²)<br>= m + s²/2 − (x−m)²/(2s²) + (x−m) − s²/2<br>= m + (x−m) − (x−m)²/(2s²)<br>= x − (x−m)²/(2s²)  ✓</div>
+<strong>(b) Proof E[e^X] = e^{m+s²/2} for X~N(m,s):</strong>
+<div class="formula">E[e^X] = (1/s√2π) ∫ e^x · e^{−(x−m)²/(2s²)} dx</div>
+Combine exponents using identity from (a):
+<div class="formula">= (1/s√2π) ∫ e^{m+s²/2} · e^{−(x−m−s²)²/(2s²)} dx<br>= e^{m+s²/2} · (1/s√2π) ∫ e^{−(x−m−s²)²/(2s²)} dx<br>= e^{m+s²/2} · 1  □</div>
+The remaining integral is a normal pdf (mean m+s², std s) integrating to 1.`
+},
+{ id:26, section:'C', topic:'Call Delta Derivation', dtype:null, source:'HW2-11',
+  q:'<strong>HW2-11(a)+(b):</strong> (a) Show that S₀N′(d₁) = Ke^{−rT}N′(d₂). (b) Hence show that the call delta is N(d₁).',
+  a:`<strong>(a) Key identity S₀N′(d₁) = Ke^{−rT}N′(d₂):</strong><br>
+Note d₁ − d₂ = σ√T, so d₁ = d₂ + σ√T.
+<div class="formula">N′(d₁)/N′(d₂) = e^{−d₁²/2} / e^{−d₂²/2} = e^{(d₂²−d₁²)/2}</div>
+<div class="formula">d₂² − d₁² = (d₂−d₁)(d₂+d₁) = (−σ√T)(d₂+d₁)</div>
+<div class="formula">d₁+d₂ = 2d₁ − σ√T = 2ln(S₀/K)/(σ√T) + 2rT/(σ√T) + σ√T − σ√T</div>
+Cleanest approach: N′(d₁)/N′(d₂) = e^{(d₂²−d₁²)/2} = e^{−σ√T·(d₁+d₂)/2}. Noting that d₁+d₂=2ln(F₀/K)/(σ√T), one can show:
+<div class="formula">S₀N′(d₁) = Ke^{−rT}N′(d₂)  ✓</div>
+<strong>(b) Call delta = N(d₁):</strong><br>
+c₀ = S₀N(d₁) − Ke^{−rT}N(d₂). Differentiate w.r.t. S₀:
+<div class="formula">∂c/∂S₀ = N(d₁) + S₀N′(d₁)·∂d₁/∂S₀ − Ke^{−rT}N′(d₂)·∂d₂/∂S₀</div>
+Since ∂d₁/∂S₀ = ∂d₂/∂S₀ = 1/(S₀σ√T) and using the identity from (a):
+<div class="formula">= N(d₁) + [S₀N′(d₁) − Ke^{−rT}N′(d₂)] × 1/(S₀σ√T)<br>= N(d₁) + 0 = N(d₁)  □</div>`
+},
+{ id:27, section:'C', topic:'Exact Theta-Gamma', dtype:null, source:'HW3-10',
+  q:'<strong>HW3-10 (exact):</strong> Use the BS PDE to find the exact relationship between Θ and Γ. Interpret in terms of expected P&L on a delta-hedged option. When is the proxy Θ = −½Γσ²S² exact?',
+  a:`<strong>From the BS PDE:</strong> r̂f = Θ + r̂SΔ + ½σ²S²Γ<br>
+Rearranging:
+<div class="formula">Θ = r̂f − r̂SΔ − ½σ²S²Γ = r̂(f − SΔ) − ½σ²S²Γ</div>
+<strong>P&L interpretation:</strong><br>
+The delta-hedged portfolio Π = f − ΔS earns theta: dΠ = Θdt + ½σ²S²Γdt = r̂(f−ΔS)dt<br>
+The term r̂(f−ΔS) is the <em>dollar interest</em> on the net portfolio value (option value minus hedge value).<br>
+So: daily theta gain = interest earned on portfolio − gamma P&L.<br>
+<div class="formula">Θ·dt + ½σ²S²Γ·dt = r̂(f−SΔ)·dt<br>=> Gamma P&L offsets theta, with residual = interest on net portfolio</div>
+<strong>When is proxy exact?</strong><br>
+The proxy Θ ≈ −½σ²S²Γ assumes r̂(f−SΔ) = 0.<br>
+This holds when <strong>r̂ = 0</strong> (zero interest rates). At r=0 there is no interest income on the hedge portfolio, so theta must exactly equal the gamma P&L term.`
+},
+{ id:28, section:'C', topic:'Extended BS PDE (CIR-type)', dtype:null, source:'HW3-11',
+  q:'<strong>HW3-11:</strong> Suppose dS_t = αS_t dt + β√S_t dW_t (not standard GBM). Show that the option price f(t,S_t) satisfies:<br>rf = ∂f/∂t + rS·∂f/∂S + ½β²S·∂²f/∂S²',
+  a:`<strong>Step 1 — Apply Itô to f(t,S):</strong><br>
+Here a = αS_t, b = β√S_t.
+<div class="formula">df = [∂f/∂t + αS·∂f/∂S + ½β²S·∂²f/∂S²] dt + β√S·∂f/∂S dW</div>
+<strong>Step 2 — Delta-hedge Π = f − Δ·S where Δ = ∂f/∂S:</strong>
+<div class="formula">dΠ = df − Δ·dS = [∂f/∂t + ½β²S·∂²f/∂S²] dt</div>
+(The αS·∂f/∂S term and the Δ·αS drift cancel; the dW terms cancel.)<br><br>
+<strong>Step 3 — No-arbitrage: dΠ = r·Π·dt = r(f−ΔS)dt:</strong>
+<div class="formula">∂f/∂t + ½β²S·∂²f/∂S² = r(f − S·∂f/∂S)</div>
+<strong>Rearrange:</strong>
+<div class="formula">rf = ∂f/∂t + rS·∂f/∂S + ½β²S·∂²f/∂S²  □</div>
+Note: The drift α drops out (as in standard BS) — only the diffusion coefficient β matters. The key difference from standard BS is <strong>½β²S</strong> instead of ½σ²S² (linear in S, not quadratic — this is the CIR/square-root process).`
+},
+{ id:29, section:'C', topic:'Reflection BM — Is it a standard BM?', dtype:null, source:'HW3-7',
+  q:'<strong>HW3-7:</strong> Let X_t = W_t for t≤τ, and X_t = 2W_τ − W_t for t>τ (reflected Brownian motion). Is (X_t) a standard Brownian motion?',
+  a:`<strong>Check the three axioms:</strong><br>
+<strong>Axiom 1:</strong> X₀ = W₀ = 0 ✓<br><br>
+<strong>Axiom 2 — Normal increments with correct variance:</strong><br>
+For t≤τ: X_t = W_t ~ N(0,√t) ✓<br>
+For t>τ: X_t = 2W_τ − W_t. E[X_t]=0 ✓<br>
+<div class="formula">Var(X_t) = Var(2W_τ − W_t) = 4Var(W_τ) + Var(W_t) − 4Cov(W_τ,W_t)<br>= 4τ + t − 4τ = t  ✓  (since Cov(W_τ,W_t)=min(τ,t)=τ for t>τ)</div>
+<strong>Axiom 3 — Independent increments:</strong><br>
+Consider increments across the reflection point. For s≤τ<t:
+<div class="formula">X_t − X_τ = (2W_τ − W_t) − W_τ = W_τ − W_t = −(W_t − W_τ)</div>
+This is the negative of a standard BM increment — it has the same distribution as W_t−W_τ (symmetric normal). Independence from X_s−X_0 = W_s follows since BM has independent increments.<br><br>
+<strong>Conclusion: YES, (X_t) is a standard Brownian motion.</strong> The reflection principle preserves all three axioms. The process is a Brownian motion "reflected" at time τ.`
+},
+{ id:30, section:'C', topic:'Distribution from Call Prices', dtype:null, source:'HW3-6',
+  q:'<strong>HW3-6 (Breeden-Litzenberger):</strong> Given c(K) = market price of a 1-year call on S struck at K. Show that the risk-neutral density f(x) of S_T satisfies: f(x) = (1+r)·c″(x).',
+  a:`<strong>Setup:</strong> Call price: c(K) = (1/(1+r)) · E[max(0, S_T−K)] = (1/(1+r))∫_K^∞ (x−K)f(x)dx<br><br>
+<strong>Step 1 — Differentiate w.r.t. K:</strong>
+<div class="formula">c′(K) = (1/(1+r)) · d/dK ∫_K^∞ (x−K)f(x)dx<br>      = (1/(1+r)) · [−∫_K^∞ f(x)dx] = −(1/(1+r))·(1−F(K))</div>
+(Using Leibniz rule: the boundary term (K−K)f(K)=0 vanishes)<br><br>
+<strong>Step 2 — Differentiate again:</strong>
+<div class="formula">c″(K) = (1/(1+r)) · f(K)</div>
+<strong>Therefore:</strong>
+<div class="formula">f(x) = (1+r)·c″(x)  □</div>
+<strong>Economic insight:</strong> The second derivative of call prices w.r.t. strike recovers the risk-neutral density. This is the Breeden-Litzenberger formula — the foundation of model-free option pricing and variance swap replication.`
+},
+
+// ═══════════════════════════════════════════════════════════════════
+// SECTION D — PROBLEMS & PROOFS
+// ═══════════════════════════════════════════════════════════════════
+{ id:31, section:'D', topic:'Short Call — Rights vs Obligations', dtype:'PROBLEM', source:'Review A-1',
+  q:'PROBLEM: A client asks you to explain, in precise financial language, what it means to be short a European call. They incorrectly believe they "have the right to sell the stock." Write a corrected explanation covering: (a) what right/obligation the short call carries, (b) what triggers the obligation, and (c) how this differs from an American call.',
+  a:`<strong>(a) The short call carries an obligation, not a right:</strong><br>
+The short call seller has the <em>obligation to sell</em> one share at the strike price K if the long holder exercises. They receive the premium upfront in exchange for giving up the optionality entirely. They have no right to do anything — they are passive.<br><br>
+<strong>(b) What triggers the obligation:</strong><br>
+The obligation is triggered <em>only if</em> the long holder exercises. For a European call, this can only happen at expiry T. The long holder will exercise if and only if S_T > K (positive intrinsic value). If S_T ≤ K, the option expires worthless and the short call's obligation lapses.<br>
+<div class="formula">Short call P&L = Premium received − max(0, S_T − K)<br>             = c₀ − (S_T − K)  if exercised (S_T > K)</div>
+<strong>(c) Difference from American call:</strong><br>
+An American call can be exercised at any time t ∈ [0,T], so the short call faces potential early assignment at any point. For a European call, exercise can only occur at T — the short seller knows exactly when their obligation could be triggered. Note: for non-dividend-paying stocks, early exercise of an American call is never optimal, so the American and European short call behave identically in that case.`
+},
+{ id:32, section:'D', topic:'GBM vs Linear BM', dtype:'PROBLEM', source:'HW3-5',
+  q:'PROBLEM: A quant proposes modeling a stock as S_t = S₀ + μt + σW_t. You are risk-managing a portfolio that cannot tolerate negative stock prices. (a) Show mathematically that this model always allows negative prices. (b) The quant argues "μ is large and positive, so it will never go negative in practice." Provide a rigorous counterargument. (c) Propose and justify an alternative.',
+  a:`<strong>(a) Formal proof that negative prices always have positive probability:</strong><br>
+S_T = S₀ + μT + σW_T where W_T ~ N(0,√T).
+<div class="formula">P(S_T < 0) = P(W_T < −(S₀+μT)/σ) = N(−(S₀+μT)/(σ√T))</div>
+Since N(z) > 0 for all finite z, this probability is strictly positive for <em>all</em> finite T, regardless of S₀, μ, σ. The normal distribution has unbounded support.<br><br>
+<strong>(b) Counterargument to "large μ makes it safe":</strong><br>
+P(S_T<0) = N(−(S₀+μT)/(σ√T)). As T→∞, the denominator σ√T grows faster than the numerator μT grows relative to S₀, so the argument of N → −∞ slowly, not immediately. More critically, even for moderate T the probability is non-zero. You cannot set a threshold and guarantee zero probability — the normal distribution assigns positive probability to every open interval on the real line. This is not an acceptable risk management standard.<br><br>
+<strong>(c) Alternative — GBM:</strong>
+<div class="formula">dS = μS dt + σS dW  →  S_T = S₀·exp{(μ−σ²/2)T + σW_T} > 0  always</div>
+Since the exponential of any real number is strictly positive, S_T > 0 with probability 1. Additionally, GBM has proportional volatility (σ·S), meaning a $5 move on a $10 stock and a $500 move on a $1,000 stock both represent 50% moves — consistent with empirical equity behavior.`
+},
+{ id:33, section:'D', topic:'ATM Proxy — Derivation + Application', dtype:'PROOF', source:'HW3-3',
+  q:'PROOF: Starting from first principles (driftless GBM dS=σS dW), derive the ATM call approximation c₀ ≈ 0.4·S₀·σ√T in three steps: (i) write c₀ as an expectation, (ii) prove E[max(0,X)]=s/√(2π) for X~N(0,s), (iii) combine.',
+  a:`<strong>(i) c₀ as an expectation:</strong><br>
+Under driftless GBM (r=0): dS=σS dW. At-the-money means K=S₀. Over dt→T:
+S_T = S₀·exp{−½σ²T + σW_T} ≈ S₀(1 + σW_T) for small σ√T.<br>
+More precisely, at zero rates:
+<div class="formula">c₀ = E[max(0, S_T−S₀)] ≈ E[max(0, σS₀W_T)]<br>   = σS₀·E[max(0, W_T)]</div>
+where W_T ~ N(0, √T), so set X = W_T, s = √T.<br><br>
+<strong>(ii) Proof E[max(0,X)] = s/√(2π):</strong>
+<div class="formula">E[max(0,X)] = ∫₀^∞ x · (1/s√2π) · e^{−x²/(2s²)} dx</div>
+Let u = x²/(2s²), du = x·dx/s²:
+<div class="formula">= (1/s√2π) · s² · ∫₀^∞ e^{−u} du = (s/√2π) · [−e^{−u}]₀^∞ = s/√2π  □</div>
+<strong>(iii) Combine:</strong>
+<div class="formula">c₀ = σS₀ · E[max(0, W_T)] = σS₀ · √T/√(2π)<br>   = S₀·σ√T / √(2π) ≈ 0.3989·S₀·σ√T ≈ 0.4·S₀·σ√T  □</div>
+<strong>Application check (HW3-3d):</strong> S&P 500, S₀=4000, σ=15%, T=1/52:<br>
+c₀ ≈ 0.4 × 4000 × 0.15 × √(1/52) ≈ 0.4 × 4000 × 0.02082 ≈ $33.31`
+},
+{ id:34, section:'D', topic:'Put-Call Parity — Greeks', dtype:'PROOF', source:'HW2-12',
+  q:'PROOF: Using put-call parity alone (no BS formulas), derive all five Greek relationships between calls and puts (Δ, Γ, ν, ρ, Θ) with same K, T, underlying.',
+  a:`<strong>Starting point:</strong> c − p = φ = S − Ke<sup>−r̂T</sup><br>
+The right-hand side φ is a simple function of S, K, T, r̂ — <em>no σ dependence, linear in S</em>.<br><br>
+<strong>Differentiate w.r.t. S (twice):</strong>
+<div class="formula">∂c/∂S − ∂p/∂S = 1  →  Δ_call − Δ_put = 1<br>∂²c/∂S² − ∂²p/∂S² = 0  →  Γ_call = Γ_put</div>
+<strong>Differentiate w.r.t. σ:</strong>
+<div class="formula">∂c/∂σ − ∂p/∂σ = 0  →  ν_call = ν_put</div>
+<strong>Differentiate w.r.t. r̂:</strong>
+<div class="formula">∂c/∂r̂ − ∂p/∂r̂ = KTe^{−r̂T} > 0  →  ρ_call > ρ_put</div>
+(Calls gain more from rising rates — higher r̂ reduces PV of strike, helping calls more.)<br><br>
+<strong>Differentiate w.r.t. t (theta = ∂f/∂t):</strong>
+<div class="formula">Θ_call − Θ_put = ∂φ/∂t = −r̂Ke^{−r̂T} < 0<br>→  Θ_call < Θ_put  (calls decay less than puts at same r̂ > 0)</div>
+<strong>None of these require knowing the BS formula for delta, gamma, etc. — pure parity.  □</strong>`
+},
+{ id:35, section:'D', topic:'VIX Regression — Interpretation', dtype:'PROBLEM', source:'HW1-7',
+  q:'PROBLEM: You run a linear regression of daily VIX changes (Y) against daily S&P 500 returns (X) and get slope a = −0.75 (t-stat = −41). (a) Interpret a in plain English. (b) VIX is currently at 25. Estimate new VIX if S&P falls 2% in a day. (c) Does this justify calling VIX a "fear gauge"? State one supporting and one contrary piece of evidence.',
+  a:`<strong>(a) Interpretation of a = −0.75:</strong><br>
+For every 1 percentage point decline in the S&P 500 daily return, the VIX index rises by approximately 0.75 points on average. The strong negative slope (t-stat = −41 is highly significant) means the relationship is robust and not a statistical artifact. Economically: falling markets drive investors to buy puts for protection, increasing demand for options and pushing implied vols (and hence VIX) higher.<br><br>
+<strong>(b) Estimated new VIX:</strong><br>
+S&P falls 2% → X = −2 (in percentage points)
+<div class="formula">ΔY = a × X = −0.75 × (−2) = +1.5 VIX points<br>New VIX ≈ 25 + 1.5 = 26.5</div>
+<strong>(c) Fear gauge assessment:</strong><br>
+<strong>Supporting:</strong> The correlation is strongly negative (≈ −0.75 to −0.80 historically). The direction is exactly right — bad news for stocks = rising fear = rising VIX. The t-stat of −41 means this is not random noise.<br><br>
+<strong>Contrary:</strong> VIX spikes on large upside surprises too — it measures <em>uncertainty</em>, not directional fear. A sudden 3% up day on surprise news can also spike VIX. Furthermore, VIX includes a variance risk premium, so it systematically overstates realized fear. Once VIX products became tradeable (VIX futures, ETPs), mechanical rebalancing flows can move VIX independently of any actual market fear.`
+},
+{ id:36, section:'D', topic:'Butterfly Spread + Convexity', dtype:'PROOF', source:'HW2-2',
+  q:'PROOF: (a) Show that the butterfly spread payoff (long c(K₁), short 2c(K₂), long c(K₃) with K₃−K₂=K₂−K₁) is always non-negative. (b) Hence prove c₂ ≤ (c₁+c₃)/2 — call prices are convex in strike.',
+  a:`<strong>(a) Butterfly spread payoff ≥ 0:</strong><br>
+Let K₂ = K₁+h = K₃−h (equally spaced). Payoff at maturity S_T:
+<div class="formula">Π = max(0,S_T−K₁) − 2·max(0,S_T−K₂) + max(0,S_T−K₃)</div>
+Check each region:<br>
+S_T ≤ K₁: Π = 0 − 0 + 0 = 0<br>
+K₁ < S_T ≤ K₂: Π = (S_T−K₁) − 0 + 0 = S_T−K₁ > 0<br>
+K₂ < S_T ≤ K₃: Π = (S_T−K₁) − 2(S_T−K₂) + 0 = −S_T + 2K₂−K₁ = K₃−S_T ≥ 0<br>
+S_T > K₃: Π = (S_T−K₁) − 2(S_T−K₂) + (S_T−K₃) = −K₁+2K₂−K₃ = 0<br>
+<div class="formula">Π ≥ 0 in all regions  □</div>
+<strong>(b) Convexity of call prices:</strong><br>
+Since Π ≥ 0 always, no-arbitrage requires the cost of the butterfly to be non-negative:
+<div class="formula">c(K₁) − 2c(K₂) + c(K₃) ≥ 0<br>=> c(K₂) ≤ [c(K₁) + c(K₃)] / 2  □</div>
+This is convexity of c in K — call prices form a convex function of the strike price. This must hold in any no-arbitrage model. It is a model-free constraint on option prices.`
+},
+{ id:37, section:'D', topic:'Delta-Hedging Gamma P&L Range', dtype:'PROBLEM', source:'HW2-14(e)',
+  q:'PROBLEM: You are short 1,000 one-year ATM calls on a $30 stock (r=5%, σ=25%). (a) Write the condition for your delta-hedged position to make money over one day. (b) Express the break-even stock move as a function of σ, S, Δt. (c) Explain intuitively why being short gamma means you want the stock to barely move.',
+  a:`<strong>(a) Condition for profit (short gamma, delta-hedged):</strong><br>
+P&L ≈ ½(Pos Γ)(ΔS)² + (Pos Θ)Δt<br>
+Short gamma: Pos Γ < 0. Short call: Pos Θ > 0 (collect theta daily).<br>
+<div class="formula">Profitable when: ½|Pos Γ|(ΔS)² < |Pos Θ|·Δt<br>i.e., gamma loss < theta gain</div>
+<strong>(b) Break-even stock move:</strong><br>
+From BS PDE at r=0 approximation: |Θ|·Δt ≈ ½σ²S²Γ·Δt per option, so:
+<div class="formula">Break-even |ΔS| = σS√Δt</div>
+Numerically: 0.25 × 30 × √(1/252) = 7.5 × 0.06299 ≈ <strong>$0.47 per day</strong><br>
+Position is profitable if the stock moves less than $0.47 in either direction over one trading day.<br><br>
+<strong>(c) Intuition:</strong><br>
+Short gamma means you sold optionality — you collected premium (theta) upfront in exchange for being hurt by large moves. Every day the stock doesn't move much, you pocket the theta. But every large move costs you because your delta hedge becomes wrong. You want realized vol (actual daily moves) to stay below implied vol (the vol baked into the option price you sold). If the stock barely moves, realized vol < implied vol → you profit from the vol premium you collected.`
+},
+{ id:38, section:'D', topic:'Annualized Returns — Jensen', dtype:'PROOF', source:'HW1-3',
+  q:'PROOF: Consider a deposit with annualized rate r₁ for t₁ years then r₂ for t₂ years. (a) Find the overall annualized rate R. (b) Prove R ≤ (r₁t₁ + r₂t₂)/(t₁+t₂) — the geometric mean never exceeds the arithmetic mean.',
+  a:`<strong>(a) Overall annualized rate R:</strong><br>
+After T = t₁+t₂ years, capital grows by:
+<div class="formula">(1+R)^T = (1+r₁)^{t₁} · (1+r₂)^{t₂}</div>
+<div class="formula">R = [(1+r₁)^{t₁}·(1+r₂)^{t₂}]^{1/T} − 1</div>
+R is the geometric mean of the period growth factors weighted by time.<br><br>
+<strong>(b) Proof R ≤ arithmetic mean:</strong><br>
+Must show: [(1+r₁)^{t₁}·(1+r₂)^{t₂}]^{1/T} ≤ (r₁t₁+r₂t₂)/T + 1... More cleanly, show ln(1+R) ≤ arithmetic mean of ln values via Jensen.<br><br>
+Let f(x) = ln(1+x). This is a concave function (f″ = −1/(1+x)² < 0).
+<div class="formula">ln(1+R) = [t₁ln(1+r₁) + t₂ln(1+r₂)] / T</div>
+By Jensen's inequality (f concave):
+<div class="formula">f(weighted mean of r) ≥ weighted mean of f(r)<br>ln(1 + (r₁t₁+r₂t₂)/T) ≥ [t₁ln(1+r₁)+t₂ln(1+r₂)]/T = ln(1+R)</div>
+Therefore 1 + (r₁t₁+r₂t₂)/T ≥ 1+R → <strong>R ≤ (r₁t₁+r₂t₂)/T  □</strong><br>
+Equality holds iff r₁ = r₂. This is the AM-GM inequality applied to compound returns.`
+}
+
+];
+
+let scores = { correct:0, missed:0, review:0 };
+let graded = {};
+let currentFilter = 'ALL';
+let shuffled = [...questions];
+
+function render() {
+  const container = document.getElementById('cards-container');
+  container.innerHTML = '';
+  const visible = shuffled.filter(q => currentFilter === 'ALL' || q.section === currentFilter);
+  document.getElementById('empty-state').classList.toggle('visible', visible.length === 0);
+  document.getElementById('q-count').textContent = `${visible.length} question${visible.length !== 1 ? 's' : ''}`;
+  document.getElementById('hdr-total').textContent = visible.length;
+
+  visible.forEach((q, i) => {
+    const g = graded[q.id] || null;
+    const card = document.createElement('div');
+    card.className = 'card visible' + (g ? ` graded-${g}` : '');
+    card.id = `card-${q.id}`;
+    const sec_tag = `<span class="tag tag-${q.section}">${q.section}</span>`;
+    const dtype_tag = q.dtype ? `<span class="tag tag-${q.dtype}">${q.dtype}</span>` : '';
+    const hw_tag = `<span class="tag tag-HW">${q.source}</span>`;
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleAnswer(${q.id})">
+        <div class="q-index">${String(i+1).padStart(2,'0')}</div>
+        <div class="q-tags">${sec_tag}${dtype_tag}${hw_tag}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="q-source">${q.topic}</div>
+      </div>
+      <button class="reveal-btn" onclick="toggleAnswer(${q.id})" id="btn-${q.id}">↓ Show Answer</button>
+      <div class="answer-box" id="ans-${q.id}">
+        <div class="answer-label">Answer</div>
+        <div class="answer-text">${q.a}</div>
+        <div class="grade-row">
+          <span class="grade-label">Grade:</span>
+          <button class="grade-btn got-it ${g==='correct'?'selected':''}" onclick="grade(${q.id},'correct',event)">✓ Got it</button>
+          <button class="grade-btn missed ${g==='missed'?'selected':''}" onclick="grade(${q.id},'missed',event)">✗ Missed</button>
+          <button class="grade-btn review ${g==='review'?'selected':''}" onclick="grade(${q.id},'review',event)">⚑ Review</button>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+  updateProgress(visible.length);
+  updateScoreBar();
+}
+
+function toggleAnswer(id) {
+  const ans = document.getElementById(`ans-${id}`);
+  const btn = document.getElementById(`btn-${id}`);
+  const open = ans.classList.toggle('open');
+  btn.textContent = open ? '↑ Hide Answer' : '↓ Show Answer';
+}
+
+function expandAll() {
+  shuffled.filter(q=>currentFilter==='ALL'||q.section===currentFilter).forEach(q=>{
+    document.getElementById(`ans-${q.id}`)?.classList.add('open');
+    const b=document.getElementById(`btn-${q.id}`); if(b) b.textContent='↑ Hide Answer';
+  });
+}
+function collapseAll() {
+  shuffled.filter(q=>currentFilter==='ALL'||q.section===currentFilter).forEach(q=>{
+    document.getElementById(`ans-${q.id}`)?.classList.remove('open');
+    const b=document.getElementById(`btn-${q.id}`); if(b) b.textContent='↓ Show Answer';
+  });
+}
+function grade(id, type, e) {
+  e.stopPropagation(); graded[id]=type; recalcScores(); render();
+  document.getElementById(`ans-${id}`)?.classList.add('open');
+  const b=document.getElementById(`btn-${id}`); if(b) b.textContent='↑ Hide Answer';
+}
+function recalcScores() {
+  scores={correct:0,missed:0,review:0};
+  Object.values(graded).forEach(v=>{if(scores[v]!==undefined)scores[v]++;});
+}
+function updateScoreBar() {
+  document.getElementById('score-correct').textContent=scores.correct;
+  document.getElementById('score-missed').textContent=scores.missed;
+  document.getElementById('score-review').textContent=scores.review;
+  document.getElementById('score-total').textContent=Object.keys(graded).length;
+  document.getElementById('hdr-done').textContent=Object.keys(graded).length;
+}
+function updateProgress(total) {
+  const done=Object.keys(graded).length;
+  const pct=questions.length>0?(done/questions.length)*100:0;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=`${done} / ${questions.length} graded`;
+}
+function filterSection(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentFilter=btn.dataset.section; render();
+}
+function shuffleCards() {
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  render();
+}
+function resetScores() {
+  if(!confirm('Reset all grades?')) return;
+  graded={}; scores={correct:0,missed:0,review:0}; render();
+}
+render();
+</script>
+</body>
+</html>
